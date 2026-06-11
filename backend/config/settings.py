@@ -4,6 +4,7 @@ Django settings for Fuel Route Optimization API.
 All sensitive values are loaded from environment variables via django-environ.
 Never hard-code secrets here.
 """
+
 from __future__ import annotations
 
 import os
@@ -23,9 +24,9 @@ env = environ.Env(
     ORS_BASE_URL=(str, "https://api.openrouteservice.org"),
     GEOCODING_CACHE_FILE=(str, str(BASE_DIR / "data" / "geocoding_cache.json")),
     FUEL_CSV_PATH=(str, str(BASE_DIR / "data" / "fuel-prices-for-be-assessment.csv")),
-    ROUTE_CACHE_TTL=(int, 21600),        # 6 hours
-    ORS_CACHE_TTL=(int, 86400),          # 24 hours
-    GEOCODE_CACHE_TTL=(int, 3600),       # 1 hour
+    ROUTE_CACHE_TTL=(int, 21600),  # 6 hours
+    ORS_CACHE_TTL=(int, 86400),  # 24 hours
+    GEOCODE_CACHE_TTL=(int, 3600),  # 1 hour
     STATION_BUFFER_MILES=(float, 5.0),
     VEHICLE_RANGE_MILES=(float, 500.0),
     VEHICLE_MPG=(float, 10.0),
@@ -51,7 +52,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "django.contrib.gis",           # GeoDjango — must be before any app using PostGIS
+    "django.contrib.gis",  # GeoDjango — must be before any app using PostGIS
     # Third-party
     "rest_framework",
     "corsheaders",
@@ -97,13 +98,15 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database — PostGIS
 # ---------------------------------------------------------------------------
 DATABASES = {
-    "default": env.db("DATABASE_URL", default="postgis://fuel_user:fuel_pass@localhost:5432/fuel_db"),
+    "default": env.db(
+        "DATABASE_URL", default="postgis://fuel_user:fuel_pass@localhost:5432/fuel_db"
+    ),
 }
 DATABASES["default"]["ENGINE"] = "django.contrib.gis.db.backends.postgis"
-DATABASES["default"]["CONN_MAX_AGE"] = 60      # connection pooling (60 s keep-alive)
+DATABASES["default"]["CONN_MAX_AGE"] = 60  # connection pooling (60 s keep-alive)
 DATABASES["default"]["OPTIONS"] = {
     "connect_timeout": 10,
-    "options": "-c statement_timeout=30000",    # 30 s query timeout
+    "options": "-c statement_timeout=30000",  # 30 s query timeout
 }
 
 # ---------------------------------------------------------------------------

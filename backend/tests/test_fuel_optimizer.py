@@ -3,13 +3,15 @@ Unit tests for FuelOptimizer service.
 
 All tests use plain Python dataclasses (StationOnRoute) — no DB required.
 """
+
 from __future__ import annotations
 
 from decimal import Decimal
+
 import pytest
 
 from repositories.fuel_station_repository import StationOnRoute
-from services.fuel_optimizer import FuelOptimizer, OptimizationError, FuelStop
+from services.fuel_optimizer import FuelOptimizer, OptimizationError
 
 
 class TestFuelOptimizerBasic:
@@ -135,7 +137,9 @@ class TestFuelOptimizerBasic:
         assert pytest.approx(stops[1].gallons_bought) == 30.0
         assert cost == 155.00
 
-    def test_multiple_stops_long_route(self, optimizer: FuelOptimizer, sample_stations: list[StationOnRoute]) -> None:
+    def test_multiple_stops_long_route(
+        self, optimizer: FuelOptimizer, sample_stations: list[StationOnRoute]
+    ) -> None:
         """
         Simulated 900-mile route with 5 sample stations.
         """

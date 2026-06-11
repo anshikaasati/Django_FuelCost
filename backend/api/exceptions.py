@@ -4,12 +4,12 @@ Custom DRF exception handler.
 Maps domain exceptions to appropriate HTTP status codes and a consistent
 error envelope: {"error": "<code>", "detail": "<message>"}.
 """
+
 from __future__ import annotations
 
 import logging
 
 from rest_framework import status
-from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import exception_handler as drf_default_handler
 

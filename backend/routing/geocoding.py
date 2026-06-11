@@ -14,6 +14,7 @@ Design
   errors (network timeout, HTTP 429).
 * Returns (coordinates, was_cached) so callers can report cache stats.
 """
+
 from __future__ import annotations
 
 import json
@@ -54,16 +55,14 @@ class GeocodingService:
     def __init__(self, cache_path: str | Path) -> None:
         self._cache_path = Path(cache_path)
         self._cache: dict[str, tuple[float, float]] = self._load_cache()
-        self._lock = threading.Lock()   # guards _last_request_time
+        self._lock = threading.Lock()  # guards _last_request_time
         self._last_request_time: float = 0.0
 
     # ────────────────────────────────────────────────────────────────────────
     # Public API
     # ────────────────────────────────────────────────────────────────────────
 
-    def geocode(
-        self, city: str, state: str
-    ) -> tuple[tuple[float, float] | None, bool]:
+    def geocode(self, city: str, state: str) -> tuple[tuple[float, float] | None, bool]:
         """
         Return ((lat, lon), was_cached) for the given city/state.
 
@@ -116,9 +115,7 @@ class GeocodingService:
             logger.warning("geocoding_cache_corrupt", extra={"error": str(exc)})
             return {}
 
-    def _fetch_with_retry(
-        self, city: str, state: str
-    ) -> tuple[float, float] | None:
+    def _fetch_with_retry(self, city: str, state: str) -> tuple[float, float] | None:
         """
         Call Nominatim with retry logic. Returns (lat, lon) or None.
 

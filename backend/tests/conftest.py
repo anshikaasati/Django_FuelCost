@@ -1,11 +1,12 @@
 """
 Shared pytest fixtures for the fuel route optimization backend.
 """
+
 from __future__ import annotations
 
+from collections.abc import Generator
 from decimal import Decimal
-from typing import Generator
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 from django.test import override_settings
@@ -13,8 +14,7 @@ from rest_framework.test import APIClient
 
 from repositories.fuel_station_repository import StationOnRoute
 from routing.ors_client import RouteResult
-from services.fuel_optimizer import FuelOptimizer, FuelStop
-
+from services.fuel_optimizer import FuelOptimizer
 
 # ────────────────────────────────────────────────────────────────────────────
 # API client
@@ -103,10 +103,10 @@ def optimizer() -> FuelOptimizer:
 # ────────────────────────────────────────────────────────────────────────────
 
 MOCK_ROUTE_COORDS: list[tuple[float, float]] = [
-    (-96.8, 32.8),   # Dallas approx (lon, lat)
+    (-96.8, 32.8),  # Dallas approx (lon, lat)
     (-92.0, 35.5),
     (-89.5, 38.0),
-    (-87.6, 41.8),   # Chicago approx
+    (-87.6, 41.8),  # Chicago approx
 ]
 
 
@@ -115,8 +115,8 @@ def mock_route_result() -> RouteResult:
     """A synthetic RouteResult for Dallas → Chicago (~967 miles)."""
     return RouteResult(
         geometry=MOCK_ROUTE_COORDS,
-        distance_m=1_557_230.0,   # ~967.3 miles
-        duration_s=54_720.0,       # ~15.2 hours
+        distance_m=1_557_230.0,  # ~967.3 miles
+        duration_s=54_720.0,  # ~15.2 hours
     )
 
 
@@ -147,6 +147,7 @@ def locmem_cache() -> Generator[None, None, None]:
         }
     ):
         from django.core.cache import cache
+
         cache.clear()
         yield
         cache.clear()

@@ -1,19 +1,20 @@
 """
 Integration tests for the route optimization API endpoint.
 """
+
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import Generator
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
+
 import pytest
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from services.route_service import RouteOptimizationResult, LocationGeocodingError
-from services.fuel_optimizer import FuelStop, OptimizationError
 from routing.ors_client import RoutingAPIError
+from services.fuel_optimizer import FuelStop, OptimizationError
+from services.route_service import LocationGeocodingError, RouteOptimizationResult
 
 
 @pytest.mark.django_db
@@ -41,10 +42,7 @@ class TestRouteOptimizeEndpoint:
                     segment_cost=104.0,
                 )
             ],
-            route_geojson={
-                "type": "FeatureCollection",
-                "features": []
-            }
+            route_geojson={"type": "FeatureCollection", "features": []},
         )
 
         payload = {"start": "Dallas, TX", "finish": "Chicago, IL"}
@@ -99,7 +97,9 @@ class TestRouteOptimizeEndpoint:
         assert response.data["error"] == "routing_unavailable"
 
     @patch("api.views.RouteService")
-    def test_ungeocodable_location_returns_422(self, mock_service_class, api_client: APIClient) -> None:
+    def test_ungeocodable_location_returns_422(
+        self, mock_service_class, api_client: APIClient
+    ) -> None:
         """LocationGeocodingError raised. Asserts HTTP 422."""
         mock_instance = mock_service_class.return_value
         mock_instance.optimize_route.side_effect = LocationGeocodingError("Location not found")
@@ -148,7 +148,9 @@ class TestHealthCheckEndpoint:
     @patch("api.views.FuelStationRepository")
     @patch("django.db.connection.cursor")
     @patch("django.core.cache.cache")
-    def test_health_degraded_on_db_error(self, mock_cache, mock_cursor, mock_repo_class, api_client: APIClient) -> None:
+    def test_health_degraded_on_db_error(
+        self, mock_cache, mock_cursor, mock_repo_class, api_client: APIClient
+    ) -> None:
         """GET /health/ returns HTTP 503 if database connection fails."""
         mock_cursor.side_effect = Exception("DB Connection Refused")
         mock_cache.get.return_value = "pong"

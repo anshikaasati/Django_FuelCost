@@ -4,12 +4,10 @@ DRF serializers for the Route Optimization API.
 Input validation is strict and returns descriptive errors.
 Output serialization is read-only (no write back to DB).
 """
+
 from __future__ import annotations
 
-from decimal import Decimal
-
 from rest_framework import serializers
-
 
 # ────────────────────────────────────────────────────────────────────────────
 # Request

@@ -8,13 +8,13 @@ Creates the fuel_fuelstation table with:
   - GIST spatial index on geom
   - B-tree index on (state, retail_price)
 """
+
 import django.contrib.gis.db.models.fields
 import django.utils.timezone
 from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies: list[tuple[str, str]] = []
@@ -36,9 +36,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "retail_price",
-                    models.DecimalField(
-                        db_index=True, decimal_places=4, max_digits=10
-                    ),
+                    models.DecimalField(db_index=True, decimal_places=4, max_digits=10),
                 ),
                 ("latitude", models.FloatField()),
                 ("longitude", models.FloatField()),

@@ -4,14 +4,14 @@ API views — thin HTTP controllers, zero business logic.
 Views delegate immediately to the service layer and translate results
 into DRF Response objects.
 """
+
 from __future__ import annotations
 
 import logging
 import time
-from typing import Any
 
-from django.db import OperationalError as DBOperationalError
 from django.core.cache import cache
+from django.db import OperationalError as DBOperationalError
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.request import Request
@@ -19,8 +19,6 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api.serializers import (
-    ErrorSerializer,
-    FuelStopSerializer,
     RouteOptimizeRequestSerializer,
     RouteOptimizeResponseSerializer,
 )
@@ -42,12 +40,8 @@ class RouteOptimizeView(APIView):
         request=RouteOptimizeRequestSerializer,
         responses={
             200: RouteOptimizeResponseSerializer,
-            400: OpenApiResponse(
-                description="Validation error — missing or invalid start/finish"
-            ),
-            422: OpenApiResponse(
-                description="Location not found or route physically impossible"
-            ),
+            400: OpenApiResponse(description="Validation error — missing or invalid start/finish"),
+            422: OpenApiResponse(description="Location not found or route physically impossible"),
             503: OpenApiResponse(description="Routing service unavailable"),
         },
         summary="Optimize fuel stops for a route",
@@ -142,6 +136,7 @@ class HealthCheckView(APIView):
         # Check database
         try:
             from django.db import connection
+
             with connection.cursor() as cursor:
                 cursor.execute("SELECT 1")
             station_count = FuelStationRepository().count()
@@ -157,14 +152,8 @@ class HealthCheckView(APIView):
             cache_status = "error"
             logger.error("health_check_cache_failed", extra={"error": str(exc)})
 
-        overall = (
-            "ok" if db_status == "ok" and cache_status == "ok" else "degraded"
-        )
-        http_status = (
-            status.HTTP_200_OK
-            if overall == "ok"
-            else status.HTTP_503_SERVICE_UNAVAILABLE
-        )
+        overall = "ok" if db_status == "ok" and cache_status == "ok" else "degraded"
+        http_status = status.HTTP_200_OK if overall == "ok" else status.HTTP_503_SERVICE_UNAVAILABLE
 
         return Response(
             {

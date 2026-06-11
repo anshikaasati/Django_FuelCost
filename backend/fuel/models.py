@@ -17,6 +17,7 @@ Design notes
     - B-tree on ``retail_price`` → sort cheapest-first
     - Composite (state, retail_price) → combined filter + sort
 """
+
 from __future__ import annotations
 
 from django.contrib.gis.db import models as gis_models

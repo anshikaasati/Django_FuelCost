@@ -11,6 +11,7 @@ Coordinates all dependencies to produce a complete route optimization result:
   7. Build GeoJSON response
   8. Cache and return result
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -28,7 +29,6 @@ from django.core.cache import cache
 
 from repositories.fuel_station_repository import FuelStationRepository
 from repositories.route_repository import RouteRepository
-from routing.geocoding import GeocodingError
 from routing.ors_client import ORSClient, RouteResult
 from services.fuel_optimizer import FuelOptimizer, FuelStop
 
@@ -67,7 +67,7 @@ class RouteOptimizationResult:
         }
 
     @classmethod
-    def from_dict(cls, d: dict) -> "RouteOptimizationResult":
+    def from_dict(cls, d: dict) -> RouteOptimizationResult:
         return cls(
             distance_miles=d["distance_miles"],
             duration_hours=d["duration_hours"],
@@ -109,9 +109,7 @@ class RouteService:
     # Public API
     # ────────────────────────────────────────────────────────────────────────
 
-    def optimize_route(
-        self, start_str: str, finish_str: str
-    ) -> RouteOptimizationResult:
+    def optimize_route(self, start_str: str, finish_str: str) -> RouteOptimizationResult:
         """
         Return the full optimization result for the given start/finish.
 
@@ -153,14 +151,10 @@ class RouteService:
         )
 
         # Step 6: Project stations onto route to get distance_from_start
-        stations = self._optimizer.project_stations_onto_route(
-            route.geometry, raw_stations
-        )
+        stations = self._optimizer.project_stations_onto_route(route.geometry, raw_stations)
 
         # Step 7: Run greedy optimization
-        fuel_stops, total_cost = self._optimizer.optimize(
-            stations, route.distance_miles
-        )
+        fuel_stops, total_cost = self._optimizer.optimize(stations, route.distance_miles)
 
         # Step 8: Build GeoJSON
         route_geojson = self._build_geojson(route)
@@ -223,7 +217,7 @@ class RouteService:
                 extra={"location": location_str, "error": str(exc)},
             )
             try:
-                with open(settings.GEOCODING_CACHE_FILE, "r", encoding="utf-8") as f:
+                with open(settings.GEOCODING_CACHE_FILE, encoding="utf-8") as f:
                     file_cache = json.load(f)
                 norm_key = location_str.strip()
                 coords_list = file_cache.get(norm_key)
@@ -242,9 +236,7 @@ class RouteService:
                 logger.error("local_cache_fallback_failed", extra={"error": str(file_exc)})
 
             # If fallback fails too, raise original geocoding exception
-            raise LocationGeocodingError(
-                f"Could not geocode '{location_str}': {exc}"
-            ) from exc
+            raise LocationGeocodingError(f"Could not geocode '{location_str}': {exc}") from exc
 
     @staticmethod
     def _geocode_cache_key(location_str: str) -> str:

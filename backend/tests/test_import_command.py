@@ -1,12 +1,14 @@
 """
 Tests for the import_fuel_prices management command.
 """
+
 from __future__ import annotations
 
 import csv
+from collections.abc import Generator
 from decimal import Decimal
-from typing import Generator
 from unittest.mock import MagicMock, patch
+
 import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -92,7 +94,7 @@ class TestImportFuelPricesCommand:
             retail_price=Decimal("3.00"),
             latitude=32.0,
             longitude=-97.0,
-            geom="POINT(-97.0 32.0)"
+            geom="POINT(-97.0 32.0)",
         )
         assert FuelStation.objects.count() == 1
 

@@ -24,13 +24,14 @@ Haversine projection:
   (lat, lon) onto the nearest point of the route polyline and summing
   cumulative segment distances up to that point.
 """
+
 from __future__ import annotations
 
 import logging
 import math
-from dataclasses import dataclass, field
+from collections.abc import Sequence
+from dataclasses import dataclass
 from decimal import Decimal
-from typing import Sequence
 
 from repositories.fuel_station_repository import StationOnRoute
 
@@ -57,9 +58,9 @@ class FuelStop:
     city: str
     state: str
     price: Decimal
-    distance_from_start: float   # miles from route origin
+    distance_from_start: float  # miles from route origin
     gallons_bought: float
-    segment_cost: float          # gallons_bought * price, rounded to 2dp
+    segment_cost: float  # gallons_bought * price, rounded to 2dp
 
     def to_dict(self) -> dict:
         return {
@@ -73,7 +74,7 @@ class FuelStop:
         }
 
     @classmethod
-    def from_dict(cls, d: dict) -> "FuelStop":
+    def from_dict(cls, d: dict) -> FuelStop:
         return cls(
             name=d["name"],
             city=d["city"],
@@ -109,7 +110,7 @@ class FuelOptimizer:
     ) -> None:
         self._range = vehicle_range_miles
         self._mpg = mpg
-        self._tank_capacity = vehicle_range_miles / mpg   # gallons
+        self._tank_capacity = vehicle_range_miles / mpg  # gallons
 
     # ────────────────────────────────────────────────────────────────────────
     # Public API
@@ -145,7 +146,7 @@ class FuelOptimizer:
             dist_key = round(s.distance_from_start, 5)
             if dist_key not in grouped or s.retail_price < grouped[dist_key].retail_price:
                 grouped[dist_key] = s
-        
+
         candidates = sorted(grouped.values(), key=lambda s: s.distance_from_start)
 
         @dataclass
@@ -159,21 +160,19 @@ class FuelOptimizer:
 
         all_nodes = [Node(dist=0.0, price=0.0, name="Start", city="", state="")]
         for s in candidates:
-            all_nodes.append(Node(
-                dist=s.distance_from_start,
-                price=float(s.retail_price),
-                name=s.truckstop_name,
-                city=s.city,
-                state=s.state,
-                station_id=s.station_id
-            ))
-        all_nodes.append(Node(
-            dist=total_distance_miles,
-            price=999999.0,
-            name="Destination",
-            city="",
-            state=""
-        ))
+            all_nodes.append(
+                Node(
+                    dist=s.distance_from_start,
+                    price=float(s.retail_price),
+                    name=s.truckstop_name,
+                    city=s.city,
+                    state=s.state,
+                    station_id=s.station_id,
+                )
+            )
+        all_nodes.append(
+            Node(dist=total_distance_miles, price=999999.0, name="Destination", city="", state="")
+        )
 
         curr_idx = 0
         curr_fuel_range = self._range
@@ -219,7 +218,7 @@ class FuelOptimizer:
                     break
 
                 best_idx = -1
-                best_price = float('inf')
+                best_price = float("inf")
                 for j in range(curr_idx + 1, len(all_nodes)):
                     if all_nodes[j].dist - curr_dist > self._range:
                         break
@@ -256,7 +255,7 @@ class FuelOptimizer:
                     price=Decimal(str(node.price)),
                     distance_from_start=node.dist,
                     gallons_bought=gallons,
-                    segment_cost=cost
+                    segment_cost=cost,
                 )
             )
 
@@ -278,7 +277,7 @@ class FuelOptimizer:
 
     def project_stations_onto_route(
         self,
-        route_coords: list[tuple[float, float]],   # (lon, lat) from ORS
+        route_coords: list[tuple[float, float]],  # (lon, lat) from ORS
         stations: list[StationOnRoute],
     ) -> list[StationOnRoute]:
         """
@@ -306,9 +305,7 @@ class FuelOptimizer:
         result: list[StationOnRoute] = []
         for station in stations:
             s_lat, s_lon = station.latitude, station.longitude
-            best_dist = self._snap_to_route(
-                s_lat, s_lon, route_coords, cum_dist, total_route_miles
-            )
+            best_dist = self._snap_to_route(s_lat, s_lon, route_coords, cum_dist, total_route_miles)
             # Use dataclasses.replace workaround since frozen=True
             result.append(
                 StationOnRoute(
@@ -346,7 +343,7 @@ class FuelOptimizer:
         best_perp_dist = float("inf")
 
         for i in range(len(route_coords) - 1):
-            ax, ay = route_coords[i]       # (lon, lat)
+            ax, ay = route_coords[i]  # (lon, lat)
             bx, by = route_coords[i + 1]
 
             # Convert to approximate Cartesian (degrees; fine for short segments)
@@ -372,9 +369,7 @@ class FuelOptimizer:
         return best_route_dist
 
 
-def _haversine_miles(
-    lat1: float, lon1: float, lat2: float, lon2: float
-) -> float:
+def _haversine_miles(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     """Return the great-circle distance in miles between two (lat, lon) points."""
     phi1 = math.radians(lat1)
     phi2 = math.radians(lat2)

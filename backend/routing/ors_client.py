@@ -18,12 +18,12 @@ RoutingAPIError        — base; raised on HTTP 4xx/5xx
 RoutingAPITimeoutError — raised on connection or read timeout (subclass of above)
 GeocodingError         — raised when start/finish cannot be geocoded (from geocoding.py)
 """
+
 from __future__ import annotations
 
 import hashlib
-import json
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import httpx
 from django.conf import settings
@@ -62,8 +62,8 @@ class RouteResult:
 
     # List of (longitude, latitude) coordinate pairs along the route.
     geometry: list[tuple[float, float]]
-    distance_m: float          # total route distance in metres
-    duration_s: float          # total route duration in seconds
+    distance_m: float  # total route distance in metres
+    duration_s: float  # total route duration in seconds
 
     @property
     def distance_miles(self) -> float:
@@ -81,7 +81,7 @@ class RouteResult:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "RouteResult":
+    def from_dict(cls, data: dict) -> RouteResult:
         return cls(
             geometry=[tuple(c) for c in data["geometry"]],
             distance_m=data["distance_m"],
@@ -103,8 +103,8 @@ class ORSClient:
     """
 
     _DIRECTIONS_PATH = "/v2/directions/driving-car/geojson"
-    _CONNECT_TIMEOUT = 10.0   # seconds
-    _READ_TIMEOUT = 30.0      # seconds
+    _CONNECT_TIMEOUT = 10.0  # seconds
+    _READ_TIMEOUT = 30.0  # seconds
 
     def __init__(
         self,
@@ -121,8 +121,8 @@ class ORSClient:
 
     def get_route(
         self,
-        start_coords: tuple[float, float],   # (lat, lon)
-        end_coords: tuple[float, float],      # (lat, lon)
+        start_coords: tuple[float, float],  # (lat, lon)
+        end_coords: tuple[float, float],  # (lat, lon)
     ) -> RouteResult:
         """
         Fetch or return cached route between start and end.
@@ -182,7 +182,7 @@ class ORSClient:
         }
         body = {
             "coordinates": [
-                [start_lon, start_lat],   # ORS expects [lon, lat]
+                [start_lon, start_lat],  # ORS expects [lon, lat]
                 [end_lon, end_lat],
             ],
             "format": "geojson",
@@ -201,9 +201,7 @@ class ORSClient:
             ) as client:
                 response = client.post(url, headers=headers, json=body)
         except httpx.TimeoutException as exc:
-            raise RoutingAPITimeoutError(
-                f"ORS API timed out: {exc}"
-            ) from exc
+            raise RoutingAPITimeoutError(f"ORS API timed out: {exc}") from exc
         except httpx.RequestError as exc:
             raise RoutingAPIError(f"ORS request failed: {exc}") from exc
 
@@ -234,9 +232,7 @@ class ORSClient:
                 duration_s=float(summary["duration"]),
             )
         except (KeyError, IndexError, TypeError) as exc:
-            raise RoutingAPIError(
-                f"Unexpected ORS response format: {exc}"
-            ) from exc
+            raise RoutingAPIError(f"Unexpected ORS response format: {exc}") from exc
 
     @staticmethod
     def _build_cache_key(

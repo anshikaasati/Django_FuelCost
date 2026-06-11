@@ -3,6 +3,7 @@ Unit tests for the FuelStation model.
 
 Tests database-level behaviour: geometry derivation, constraints, precision.
 """
+
 from __future__ import annotations
 
 from decimal import Decimal

@@ -1,4 +1,5 @@
 """ASGI config for Fuel Route Optimization API."""
+
 import os
 
 from django.core.asgi import get_asgi_application

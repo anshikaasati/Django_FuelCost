@@ -1,14 +1,16 @@
 """
 Tests for the FuelStationRepository PostGIS spatial queries.
 """
+
 from __future__ import annotations
 
 from decimal import Decimal
+
 import pytest
 from django.contrib.gis.geos import LineString
 
 from fuel.models import FuelStation
-from repositories.fuel_station_repository import FuelStationRepository, StationOnRoute
+from repositories.fuel_station_repository import FuelStationRepository
 
 
 @pytest.mark.django_db
@@ -68,7 +70,11 @@ class TestFuelStationRepository:
         assert results[0].truckstop_name == "Cheap B"
         assert results[1].truckstop_name == "Mid C"
         assert results[2].truckstop_name == "Exp A"
-        assert [r.retail_price for r in results] == [Decimal("2.50"), Decimal("3.20"), Decimal("4.10")]
+        assert [r.retail_price for r in results] == [
+            Decimal("2.50"),
+            Decimal("3.20"),
+            Decimal("4.10"),
+        ]
 
     def test_empty_result_when_no_stations_in_corridor(self) -> None:
         """Route in Nevada desert with no stations in DB nearby. Asserts empty list returned (not an error)."""
@@ -83,5 +89,5 @@ class TestFuelStationRepository:
         """Creates 10 stations. Asserts count() == 10."""
         for i in range(10):
             self._make_station(i + 1, f"Station {i}", "3.00", 32.0 + i * 0.1, -97.0)
-        
+
         assert self.repo.count() == 10

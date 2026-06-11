@@ -1,4 +1,5 @@
 """Django admin for the fuel app."""
+
 from django.contrib import admin
 from django.contrib.gis.admin import GISModelAdmin
 

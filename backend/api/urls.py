@@ -1,4 +1,5 @@
 """URL patterns for the api app."""
+
 from django.urls import path
 
 from api.views import RouteOptimizeView

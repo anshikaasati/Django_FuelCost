@@ -4,6 +4,7 @@ FuelStation Repository.
 Single source of all FuelStation ORM queries.
 Views and services receive plain dataclasses — never raw ORM instances.
 """
+
 from __future__ import annotations
 
 import logging
@@ -83,9 +84,7 @@ class FuelStationRepository:
         buffer_m = buffer_miles * METRES_PER_MILE
 
         qs = (
-            FuelStation.objects.filter(
-                geom__distance_lte=(route_linestring, D(m=buffer_m))
-            )
+            FuelStation.objects.filter(geom__distance_lte=(route_linestring, D(m=buffer_m)))
             .only(
                 "id",
                 "truckstop_name",

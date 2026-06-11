@@ -8,10 +8,10 @@ or the optimizer.
 Cache key: SHA-256 of normalised "{start}:{finish}" string (lowercased,
 whitespace collapsed) — ensures "Dallas TX" and "dallas, tx" hit the same key.
 """
+
 from __future__ import annotations
 
 import hashlib
-import json
 import logging
 import re
 from typing import TYPE_CHECKING
@@ -31,15 +31,14 @@ class RouteRepository:
 
     def __init__(self, ttl: int | None = None) -> None:
         from django.conf import settings
+
         self._ttl = ttl if ttl is not None else settings.ROUTE_CACHE_TTL
 
     # ────────────────────────────────────────────────────────────────────────
     # Public API
     # ────────────────────────────────────────────────────────────────────────
 
-    def get_cached_result(
-        self, start_str: str, finish_str: str
-    ) -> "RouteOptimizationResult | None":
+    def get_cached_result(self, start_str: str, finish_str: str) -> RouteOptimizationResult | None:
         """Return a cached result or None on cache miss."""
         from services.route_service import RouteOptimizationResult
 
@@ -58,7 +57,7 @@ class RouteRepository:
         self,
         start_str: str,
         finish_str: str,
-        result: "RouteOptimizationResult",
+        result: RouteOptimizationResult,
     ) -> None:
         """Serialize and store the result in Redis."""
         key = self.build_cache_key(start_str, finish_str)

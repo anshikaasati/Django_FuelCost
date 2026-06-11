@@ -22,6 +22,7 @@ Usage
     python manage.py import_fuel_prices --dry-run
     python manage.py import_fuel_prices --clear
 """
+
 from __future__ import annotations
 
 import csv
@@ -48,11 +49,56 @@ MAX_PRICE = Decimal("15.00")
 # Valid US state abbreviations
 VALID_STATES: frozenset[str] = frozenset(
     [
-        "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
-        "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
-        "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
-        "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
-        "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
+        "AL",
+        "AK",
+        "AZ",
+        "AR",
+        "CA",
+        "CO",
+        "CT",
+        "DE",
+        "FL",
+        "GA",
+        "HI",
+        "ID",
+        "IL",
+        "IN",
+        "IA",
+        "KS",
+        "KY",
+        "LA",
+        "ME",
+        "MD",
+        "MA",
+        "MI",
+        "MN",
+        "MS",
+        "MO",
+        "MT",
+        "NE",
+        "NV",
+        "NH",
+        "NJ",
+        "NM",
+        "NY",
+        "NC",
+        "ND",
+        "OH",
+        "OK",
+        "OR",
+        "PA",
+        "RI",
+        "SC",
+        "SD",
+        "TN",
+        "TX",
+        "UT",
+        "VT",
+        "VA",
+        "WA",
+        "WV",
+        "WI",
+        "WY",
         "DC",
     ]
 )
@@ -181,9 +227,7 @@ class Command(BaseCommand):
     # Private helpers
     # ────────────────────────────────────────────────────────────────────────
 
-    def _parse_csv(
-        self, csv_path: Path
-    ) -> tuple[list[dict[str, Any]], int]:
+    def _parse_csv(self, csv_path: Path) -> tuple[list[dict[str, Any]], int]:
         """Parse the CSV and return (valid_rows, error_count)."""
         valid_rows: list[dict[str, Any]] = []
         error_count = 0
@@ -199,9 +243,7 @@ class Command(BaseCommand):
 
         return valid_rows, error_count
 
-    def _validate_row(
-        self, row: dict[str, str], line_no: int
-    ) -> dict[str, Any] | None:
+    def _validate_row(self, row: dict[str, str], line_no: int) -> dict[str, Any] | None:
         """Validate and normalise a single CSV row. Returns None on failure."""
         try:
             station_id = int(row["OPIS Truckstop ID"].strip())
@@ -248,9 +290,7 @@ class Command(BaseCommand):
             "retail_price": price,
         }
 
-    def _deduplicate(
-        self, rows: list[dict[str, Any]]
-    ) -> dict[int, dict[str, Any]]:
+    def _deduplicate(self, rows: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
         """
         Group rows by OPIS ID and collapse to one canonical record per station.
 
@@ -290,9 +330,7 @@ class Command(BaseCommand):
         unique_locations: set[tuple[str, str]] = {
             (data["city"], data["state"]) for data in canonical.values()
         }
-        self.stdout.write(
-            f"Geocoding {len(unique_locations):,} unique city/state pairs..."
-        )
+        self.stdout.write(f"Geocoding {len(unique_locations):,} unique city/state pairs...")
 
         coords_map: dict[str, tuple[float, float] | None] = {}
         cache_hits = 0
@@ -308,7 +346,5 @@ class Command(BaseCommand):
                 api_calls += 1
 
         geocoder.save_cache()
-        self.stdout.write(
-            f"Geocoding complete: {cache_hits} cache hits, {api_calls} API calls."
-        )
+        self.stdout.write(f"Geocoding complete: {cache_hits} cache hits, {api_calls} API calls.")
         return coords_map

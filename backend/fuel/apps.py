@@ -1,4 +1,5 @@
 """AppConfig for the fuel app."""
+
 from django.apps import AppConfig
 
 
