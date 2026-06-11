@@ -42,3 +42,7 @@ ruff==0.6.*
 mypy==1.11.*
 django-stubs[compatible-mypy]==5.1.*
 pre-commit==3.8.*
+
+# Production server
+gunicorn==22.0.0
+

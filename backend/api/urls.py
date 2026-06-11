@@ -1,11 +1,14 @@
-"""
-URL routing for the `api` app.
+"""URL patterns for the api app."""
+from django.urls import path
 
-app_name = 'api'
+from api.views import RouteOptimizeView
 
-URL patterns (all under /api/v1/):
-    routes/optimize/  → RouteOptimizeView   name='route-optimize'
+app_name = "api"
 
-Included in config.urls as:
-    path('api/v1/', include('api.urls', namespace='api'))
-"""
+urlpatterns = [
+    path(
+        "routes/optimize/",
+        RouteOptimizeView.as_view(),
+        name="route-optimize",
+    ),
+]

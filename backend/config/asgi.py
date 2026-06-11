@@ -1,4 +1,8 @@
-"""
-ASGI entry point for async deployment (Daphne, Uvicorn).
-Exposes the `application` callable. Kept for future async readiness.
-"""
+"""ASGI config for Fuel Route Optimization API."""
+import os
+
+from django.core.asgi import get_asgi_application
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+
+application = get_asgi_application()

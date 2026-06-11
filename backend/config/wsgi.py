@@ -1,4 +1,8 @@
-"""
-WSGI entry point for production deployment (gunicorn, uWSGI, etc.).
-Exposes the `application` callable.
-"""
+"""WSGI config for Fuel Route Optimization API."""
+import os
+
+from django.core.wsgi import get_wsgi_application
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+
+application = get_wsgi_application()

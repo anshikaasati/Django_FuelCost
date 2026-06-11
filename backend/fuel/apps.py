@@ -1,10 +1,8 @@
-"""
-Django AppConfig for the `fuel` app.
+"""AppConfig for the fuel app."""
+from django.apps import AppConfig
 
-App label: fuel
-Default auto field: BigAutoField
 
-Responsibilities:
-- Declares the fuel app to Django
-- Will register any application-level signals in ready()
-"""
+class FuelConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "fuel"
+    verbose_name = "Fuel Stations"

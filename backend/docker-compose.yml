@@ -1,29 +1,55 @@
-"""
-Docker Compose service configuration.
+version: '3.8'
 
-Services defined here:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-web
-    Image: Built from ./docker/Dockerfile
-    Command: gunicorn config.wsgi:application --bind 0.0.0.0:8000
-    Dev override: python manage.py runserver 0.0.0.0:8000
-    Ports: 8000:8000
-    Volumes: .:/app (live code reload in dev)
-    Env: all from .env file
-    Depends on: db (healthy), redis
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    # Use development server by default in compose for auto-reload, override in prod
+    command: python manage.py runserver 0.0.0.0:8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=django-insecure-development-key-12345
+      - ALLOWED_HOSTS=localhost,127.0.0.1,web
+      - DATABASE_URL=postgis://fuel_user:fuel_pass@db:5432/fuel_db
+      - REDIS_URL=redis://redis:6379/0
+      - ORS_API_KEY=your-ors-api-key-here
+      - GEOCODING_CACHE_FILE=/app/data/geocoding_cache.json
+      - FUEL_CSV_PATH=/app/data/fuel-prices-for-be-assessment.csv
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
 
-db
-    Image: postgis/postgis:16-3.4-alpine
-    Environment: POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD
-    Volumes: postgres_data:/var/lib/postgresql/data
-    Healthcheck: pg_isready -U ${POSTGRES_USER}
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      - POSTGRES_DB=fuel_db
+      - POSTGRES_USER=fuel_user
+      - POSTGRES_PASSWORD=fuel_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fuel_user -d fuel_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
-redis
-    Image: redis:7-alpine
-    Command: redis-server --appendonly yes
-    Volumes: redis_data:/data
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
 
-Volumes:
-    postgres_data
-    redis_data
-"""
+volumes:
+  postgres_data:
+  redis_data:

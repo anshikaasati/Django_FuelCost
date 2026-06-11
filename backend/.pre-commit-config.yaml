@@ -1,15 +1,25 @@
-"""
-Pre-commit hooks configuration.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
 
-Hooks configured:
-  trailing-whitespace  — strips trailing spaces
-  end-of-file-fixer    — ensures files end with newline
-  check-yaml           — validates YAML syntax
-  check-json           — validates JSON syntax
-  ruff                 — Python linter (replaces flake8 + isort)
-  ruff-format          — Python formatter (replaces black)
-  mypy                 — static type checker
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.2
+    hooks:
+      - id: ruff
+        args: [ --fix ]
+      - id: ruff-format
 
-Install hooks: pre-commit install
-Run manually:  pre-commit run --all-files
-"""
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: mypy
+        language: system
+        types: [ python ]
+        pass_filenames: true
