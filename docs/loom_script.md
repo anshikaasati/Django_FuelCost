@@ -36,7 +36,7 @@ This script outlines a 5-minute technical walkthrough of the submission, suitabl
 * **Talk Track**:
   > "Let's look at the database model. We have a `FuelStation` table storing metadata and prices. To support rapid coordinate checks, we use a PostGIS `PointField` for the geometry.
   > 
-  > By placing a spatial GIST index on this field, we perform fast indexing. When a route is requested, we build a 5-mile corridor around the route's LineString geometry using Django's `geom__distance_lte` with a distance buffer. This maps directly to a PostGIS `ST_DWithin` geography query, allowing us to prune the search space from 6,626 records to a handful of candidate stations in milliseconds."
+  > By placing a spatial GIST index on this field, we perform fast indexing. We use PostGIS spatial queries to identify candidate stations near the route and project them onto the route geometry for distance calculations."
 
 ---
 

@@ -131,3 +131,33 @@ docker compose exec web pytest
 Once the services are running, interactive documentation is available at:
 * **Swagger UI**: [http://localhost:8000/api/schema/swagger-ui/](http://localhost:8000/api/schema/swagger-ui/)
 * **Redoc**: [http://localhost:8000/api/schema/redoc/](http://localhost:8000/api/schema/redoc/)
+
+---
+
+## ⚠️ Known Limitations
+
+* **Dataset Coverage Dependency**: The accuracy and feasibility of route optimization depend directly on the coverage of the provided fuel station dataset.
+* **Unreachable Gap Failures**: Certain routes may be impossible to resolve with a 500-mile range constraint due to geographical gaps in the dataset. For example, a route from Los Angeles, CA to Seattle, WA fails because the supplied CSV contains no reachable stations near the route origin corridor.
+* **External API Dependency**: Cold requests are dependent on the network latency and availability of the external OpenRouteService API.
+* **Static Pricing**: Fuel stop prices are loaded statically from the provided CSV file and do not update in real-time.
+
+---
+
+## 📐 Engineering Tradeoffs
+
+### Why OpenRouteService?
+* **Pros**: It is free, provides comprehensive route geometry coordinates (as a GeoJSON LineString), and offers a straightforward REST API.
+* **Cons**: Rates are limited compared to enterprise providers, which we mitigate with aggressive cache backends.
+
+### Why Redis?
+* **Pros**: It eliminates redundant network calls to external APIs. Repeated requests bypass the database and external routing entirely, dropping warm response latency from 5+ seconds to under 3 milliseconds.
+* **Cons**: Adds a cache-invalidation concern (mitigated by configuring deterministic TTLs).
+
+### Why Greedy Optimization?
+* **Pros**: Because fuel purchase volume is continuous, the problem satisfies the greedy choice property. A Greedy Forward Scan with Look-Ahead solves the routing cost-optimally in $O(N)$ linear time.
+* **Cons**: It is simpler than a discretized Dynamic Programming solver, which would require discretization of fuel volumes and introduce unnecessary memory and complexity overhead.
+
+### Why PostGIS?
+* **Pros**: Storing locations as coordinates and utilizing native spatial indexing (GIST) pushes geospatial corridor queries down to the database layer. This ensures spatial lookups scale efficiently as the dataset grows.
+* **Cons**: Requires additional database extensions, which we resolve in Docker using a standard `postgis/postgis` image.
+
