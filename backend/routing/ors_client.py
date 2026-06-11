@@ -102,7 +102,7 @@ class ORSClient:
     returned without making any HTTP calls.
     """
 
-    _DIRECTIONS_PATH = "/v2/directions/driving-car"
+    _DIRECTIONS_PATH = "/v2/directions/driving-car/geojson"
     _CONNECT_TIMEOUT = 10.0   # seconds
     _READ_TIMEOUT = 30.0      # seconds
 
@@ -178,7 +178,7 @@ class ORSClient:
         headers = {
             "Authorization": self._api_key,
             "Content-Type": "application/json",
-            "Accept": "application/json",
+            "Accept": "application/geo+json",
         }
         body = {
             "coordinates": [

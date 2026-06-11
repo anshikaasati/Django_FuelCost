@@ -196,35 +196,55 @@ class RouteService:
         if cached is not None:
             return tuple(cached)  # type: ignore[return-value]
 
-        params = urllib.parse.urlencode(
-            {
-                "q": location_str,
-                "format": "json",
-                "limit": 1,
-                "countrycodes": "us",
-                "addressdetails": 0,
-            }
-        )
-        url = f"{_NOMINATIM_SEARCH}?{params}"
-        req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
-
+        # Try Nominatim first
         try:
+            params = urllib.parse.urlencode(
+                {
+                    "q": location_str,
+                    "format": "json",
+                    "limit": 1,
+                    "countrycodes": "us",
+                    "addressdetails": 0,
+                }
+            )
+            url = f"{_NOMINATIM_SEARCH}?{params}"
+            req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
             with urllib.request.urlopen(req, timeout=10) as resp:
                 data: list[dict] = json.loads(resp.read().decode("utf-8"))
-        except (urllib.error.URLError, TimeoutError) as exc:
+            if not data:
+                raise LocationGeocodingError(f"Location not found on Nominatim: '{location_str}'")
+            coords = (float(data[0]["lat"]), float(data[0]["lon"]))
+            cache.set(key, list(coords), timeout=settings.GEOCODE_CACHE_TTL)
+            return coords
+        except Exception as exc:
+            # Fall back to local geocoding cache file
+            logger.info(
+                "nominatim_failed_falling_back_to_file",
+                extra={"location": location_str, "error": str(exc)},
+            )
+            try:
+                with open(settings.GEOCODING_CACHE_FILE, "r", encoding="utf-8") as f:
+                    file_cache = json.load(f)
+                norm_key = location_str.strip()
+                coords_list = file_cache.get(norm_key)
+                if not coords_list:
+                    # Case-insensitive check
+                    norm_key_lower = norm_key.lower()
+                    for k, v in file_cache.items():
+                        if k.lower() == norm_key_lower:
+                            coords_list = v
+                            break
+                if coords_list:
+                    coords = (float(coords_list[0]), float(coords_list[1]))
+                    cache.set(key, list(coords), timeout=settings.GEOCODE_CACHE_TTL)
+                    return coords
+            except Exception as file_exc:
+                logger.error("local_cache_fallback_failed", extra={"error": str(file_exc)})
+
+            # If fallback fails too, raise original geocoding exception
             raise LocationGeocodingError(
                 f"Could not geocode '{location_str}': {exc}"
             ) from exc
-
-        if not data:
-            raise LocationGeocodingError(
-                f"Location not found: '{location_str}'. "
-                "Please use a US city or address."
-            )
-
-        coords = (float(data[0]["lat"]), float(data[0]["lon"]))
-        cache.set(key, list(coords), timeout=settings.GEOCODE_CACHE_TTL)
-        return coords
 
     @staticmethod
     def _geocode_cache_key(location_str: str) -> str:

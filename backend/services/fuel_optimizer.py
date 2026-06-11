@@ -133,10 +133,20 @@ class FuelOptimizer:
         (fuel_stops, total_fuel_cost)
         """
         # Filter out stations beyond the destination and sort by position
-        candidates = sorted(
+        raw_candidates = sorted(
             [s for s in stations if s.distance_from_start < total_distance_miles],
             key=lambda s: s.distance_from_start,
         )
+
+        # Consolidate duplicate/extremely close mile markers: group by distance (rounded to 5dp)
+        # and keep the station with the lowest retail price
+        grouped = {}
+        for s in raw_candidates:
+            dist_key = round(s.distance_from_start, 5)
+            if dist_key not in grouped or s.retail_price < grouped[dist_key].retail_price:
+                grouped[dist_key] = s
+        
+        candidates = sorted(grouped.values(), key=lambda s: s.distance_from_start)
 
         @dataclass
         class Node:
@@ -235,6 +245,8 @@ class FuelOptimizer:
         # Now construct the final list of FuelStop DTOs
         stops: list[FuelStop] = []
         for node, gallons in raw_stops:
+            if gallons <= 0.0:
+                continue
             cost = round(gallons * node.price, 2)
             stops.append(
                 FuelStop(

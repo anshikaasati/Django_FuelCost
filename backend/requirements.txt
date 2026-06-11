@@ -13,7 +13,7 @@ django-environ==0.11.*       # environment variable parsing
 psycopg[binary]==3.2.*       # PostgreSQL adapter (v3, binary wheels)
 
 # PostGIS / Geospatial
-GDAL==3.9.*                   # matches system libgdal-dev in Docker
+GDAL==3.6.*                   # matches system libgdal-dev in Docker
 
 # Caching
 django-redis==5.4.*

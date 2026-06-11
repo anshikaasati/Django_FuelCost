@@ -12,14 +12,14 @@ services:
     volumes:
       - .:/app
     environment:
-      - DEBUG=True
-      - SECRET_KEY=django-insecure-development-key-12345
-      - ALLOWED_HOSTS=localhost,127.0.0.1,web
-      - DATABASE_URL=postgis://fuel_user:fuel_pass@db:5432/fuel_db
-      - REDIS_URL=redis://redis:6379/0
-      - ORS_API_KEY=your-ors-api-key-here
-      - GEOCODING_CACHE_FILE=/app/data/geocoding_cache.json
-      - FUEL_CSV_PATH=/app/data/fuel-prices-for-be-assessment.csv
+      - DEBUG=${DEBUG:-True}
+      - SECRET_KEY=${SECRET_KEY}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1,web}
+      - DATABASE_URL=${DATABASE_URL:-postgis://fuel_user:fuel_pass@db:5432/fuel_db}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - ORS_API_KEY=${ORS_API_KEY}
+      - GEOCODING_CACHE_FILE=${GEOCODING_CACHE_FILE:-/app/data/geocoding_cache.json}
+      - FUEL_CSV_PATH=${FUEL_CSV_PATH:-/app/data/fuel-prices-for-be-assessment.csv}
     depends_on:
       db:
         condition: service_healthy

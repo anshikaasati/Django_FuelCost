@@ -1,6 +1,6 @@
-\"\"\"
+"""
 Tests for the import_fuel_prices management command.
-\"\"\"
+"""
 from __future__ import annotations
 
 import csv
@@ -18,7 +18,7 @@ from fuel.models import FuelStation
 class TestImportFuelPricesCommand:
     @pytest.fixture
     def csv_file(self, tmp_path) -> str:
-        \"\"\"Create a temporary CSV file with test data.\"\"\"
+        """Create a temporary CSV file with test data."""
         filepath = tmp_path / "test_fuel_prices.csv"
         rows = [
             ["OPIS Truckstop ID", "Truckstop Name", "Address", "City", "State", "Retail Price"],
@@ -39,7 +39,7 @@ class TestImportFuelPricesCommand:
 
     @pytest.fixture
     def mock_geocoder(self) -> Generator[MagicMock, None, None]:
-        \"\"\"Mock the GeocodingService geocode method.\"\"\"
+        """Mock the GeocodingService geocode method."""
         with patch("fuel.management.commands.import_fuel_prices.GeocodingService") as mock_class:
             mock_instance = mock_class.return_value
             mock_instance.geocode.side_effect = lambda city, state: {
@@ -50,13 +50,13 @@ class TestImportFuelPricesCommand:
             yield mock_instance
 
     def test_imports_all_valid_stations_with_deduplication(self, csv_file, mock_geocoder) -> None:
-        \"\"\"
+        """
         Runs the command.
         1001 (Pilot) is deduplicated (longer name PILOT TRAVEL CENTER #1001, avg price 3.30).
         1002 (Loves) is imported.
         1003 (TA) is imported.
         Expected: 3 stations in database.
-        \"\"\"
+        """
         call_command("import_fuel_prices", csv_path=csv_file)
 
         assert FuelStation.objects.count() == 3
@@ -77,12 +77,12 @@ class TestImportFuelPricesCommand:
         assert mock_geocoder.geocode.call_count == 3
 
     def test_dry_run_does_not_write_to_db(self, csv_file, mock_geocoder) -> None:
-        \"\"\"Runs with --dry-run flag. FuelStation.objects.count() == 0.\"\"\"
+        """Runs with --dry-run flag. FuelStation.objects.count() == 0."""
         call_command("import_fuel_prices", csv_path=csv_file, dry_run=True)
         assert FuelStation.objects.count() == 0
 
     def test_clear_flag_removes_existing_records(self, csv_file, mock_geocoder) -> None:
-        \"\"\"Pre-populate a station, then import with --clear. Populated should be gone.\"\"\"
+        """Pre-populate a station, then import with --clear. Populated should be gone."""
         FuelStation.objects.create(
             id=9999,
             truckstop_name="Old Station",
@@ -103,6 +103,6 @@ class TestImportFuelPricesCommand:
             FuelStation.objects.get(pk=9999)
 
     def test_missing_csv_file_raises_error(self) -> None:
-        \"\"\"Exiting command on non-existent CSV path raises CommandError.\"\"\"
+        """Exiting command on non-existent CSV path raises CommandError."""
         with pytest.raises(CommandError):
             call_command("import_fuel_prices", csv_path="non_existent_file.csv")
