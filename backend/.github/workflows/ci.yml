@@ -1,0 +1,29 @@
+"""
+GitHub Actions CI/CD workflow.
+
+Triggers: push to main, pull requests to main
+
+Jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env: POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_HOST_AUTH_METHOD
+        ports: 5432:5432
+        healthcheck: pg_isready
+
+      redis:
+        image: redis:7-alpine
+        ports: 6379:6379
+
+    steps:
+      1. actions/checkout@v4
+      2. actions/setup-python@v5  (python-version: "3.13")
+      3. Install system deps: libgdal-dev, libgeos-dev
+      4. pip install -r requirements.txt
+      5. Run migrations: python manage.py migrate
+      6. Run lint: ruff check . && mypy .
+      7. Run tests: pytest --cov=. --cov-report=xml
+      8. Upload coverage: codecov/codecov-action@v4
+"""

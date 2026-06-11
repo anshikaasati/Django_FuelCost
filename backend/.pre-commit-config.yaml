@@ -1,0 +1,15 @@
+"""
+Pre-commit hooks configuration.
+
+Hooks configured:
+  trailing-whitespace  — strips trailing spaces
+  end-of-file-fixer    — ensures files end with newline
+  check-yaml           — validates YAML syntax
+  check-json           — validates JSON syntax
+  ruff                 — Python linter (replaces flake8 + isort)
+  ruff-format          — Python formatter (replaces black)
+  mypy                 — static type checker
+
+Install hooks: pre-commit install
+Run manually:  pre-commit run --all-files
+"""

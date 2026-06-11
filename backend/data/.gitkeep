@@ -1,0 +1,6 @@
+# Data directory — mounted as Docker volume
+# Contains the fuel prices CSV and auto-generated geocoding cache
+
+# Files tracked:
+#   fuel-prices-for-be-assessment.csv  — source data (checked in)
+#   geocoding_cache.json               — generated on first import (gitignored)
