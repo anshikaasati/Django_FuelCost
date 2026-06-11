@@ -27,7 +27,7 @@ This script outlines a 5-minute technical walkthrough of the submission, suitabl
   > 
   > The response contains the total route distance, duration, total fuel cost, and a list of specific fuel stops with coordinate-based projection. It also returns a complete GeoJSON feature collection that can be rendered on a map.
   > 
-  > If we look at the health check endpoint, `/health/`, it provides the system health, cache connectivity, database status, and a count of the imported fuel stations—currently 8,151."
+  > If we look at the health check endpoint, `/health/`, it provides the system health, cache connectivity, database status, and a count of the imported fuel stations—currently 6,626 unique stations."
 
 ---
 
@@ -36,7 +36,7 @@ This script outlines a 5-minute technical walkthrough of the submission, suitabl
 * **Talk Track**:
   > "Let's look at the database model. We have a `FuelStation` table storing metadata and prices. To support rapid coordinate checks, we use a PostGIS `PointField` for the geometry.
   > 
-  > By placing a spatial GIST index on this field, we perform fast indexing. When a route is requested, we build a 5-mile corridor around the route's LineString geometry using Django's `geom__distance_lte` with a distance buffer. This maps directly to a PostGIS `ST_DWithin` geography query, allowing us to prune the search space from 8,151 records to a handful of candidate stations in milliseconds."
+  > By placing a spatial GIST index on this field, we perform fast indexing. When a route is requested, we build a 5-mile corridor around the route's LineString geometry using Django's `geom__distance_lte` with a distance buffer. This maps directly to a PostGIS `ST_DWithin` geography query, allowing us to prune the search space from 6,626 records to a handful of candidate stations in milliseconds."
 
 ---
 
@@ -49,7 +49,7 @@ This script outlines a 5-minute technical walkthrough of the submission, suitabl
   > 
   > If not, it searches for a cheaper station within our current fuel range. If one is found, we buy just enough fuel at the current station to arrive at the cheaper station with 0 range. If no cheaper station is reachable, we fill our tank to capacity and proceed to the cheapest reachable station.
   > 
-  > This algorithm has $O(N)$ time complexity and has been mathematically verified against a Dynamic Programming reference solver on over 1,000 randomized test cases."
+  > This algorithm has $O(N)$ time complexity and has been mathematically verified against a Dynamic Programming reference solver on over 200+ randomized test cases."
 
 ---
 

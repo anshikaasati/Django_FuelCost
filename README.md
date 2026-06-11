@@ -8,7 +8,7 @@ A production-grade, highly optimized Django API built with PostgreSQL/PostGIS, R
 
 * **$O(N)$ Greedy Optimizer**: Greedy forward-scan with look-ahead algorithm that determines the cost-optimal refueling plan. Tested and verified against a reference Dynamic Programming solver.
 * **PostGIS Spatial Buffer Queries**: Candidates are queried in milliseconds using a 5-mile spatial corridor (`ST_DWithin` geography check) along the route polyline, fully indexed with GIST.
-* **Ingestion Command & Geocoding Caching**: Bulk-loads 8,151 stations in seconds. Avoids API requests using a bundled local coordinates cache (`geocoding_cache.json`), with automated rate-limited fallback to Nominatim.
+* **Ingestion Command & Geocoding Caching**: Bulk-loads 6,626 unique stations (deduplicated from 8,151 CSV records) in seconds. Avoids API requests using a bundled local coordinates cache (`geocoding_cache.json`), with automated rate-limited fallback to Nominatim.
 * **Caching & Resilience**: Redis caches route geocoding, OpenRouteService geometries, and final optimized outputs.
 * **Interactive OpenAPI Docs**: Fully auto-generated Swagger UI and Redoc endpoints.
 * **Production Ready**: Built with Docker compose, structured logging, thin controllers, and a clean repository-service layer pattern.
@@ -42,35 +42,38 @@ The core optimization engine (`services/fuel_optimizer.py`) runs a **Greedy Forw
 
 ## ⚙️ Quick Start (Docker)
 
-Ensure you have **Docker** and **Docker Compose** installed.
+All commands must be executed from the `backend/` directory. Ensure you have **Docker** and **Docker Compose** installed.
 
 ### 1. Configure Environment Variables
-Copy `.env.example` to `.env` and fill in your details:
+Navigate to the `backend/` folder, copy `.env.example` to `.env`, and populate it:
 ```bash
-cp backend/.env.example backend/.env
+cd backend
+cp .env.example .env
 ```
-*Make sure to add a valid `ORS_API_KEY` in `backend/.env` to fetch live route geometries.*
+*Make sure to add a valid `ORS_API_KEY` in `.env` to fetch live route geometries.*
 
 ### 2. Launch Services
-Start the PostgreSQL, Redis, and Django containers:
+Build and start the PostgreSQL (PostGIS), Redis, and Django web server containers:
 ```bash
-make run
+docker compose up --build -d
 ```
-*This runs `docker compose up --build -d` under the hood. The database container will automatically run the PostGIS setup, and the entrypoint script will apply Django migrations.*
+*The database container will automatically set up PostGIS extensions, and the entrypoint script will automatically apply Django migrations on startup.*
 
 ### 3. Ingest Fuel Price Data
 Import and geocode the truck stop CSV file:
 ```bash
-make import-data
+docker compose exec web python manage.py import_fuel_prices
 ```
-*This command runs the `import_fuel_prices` management command. It imports the 8,151 records, deduplicates station entries, resolves city coordinates via the local JSON cache, and bulk-inserts them into the PostGIS database.*
+*This command runs the `import_fuel_prices` management command. It imports the records, deduplicates station entries, resolves city coordinates via the local JSON cache, and bulk-inserts them into the PostGIS database.*
 
 ### 4. Run Tests
 Verify everything is working correctly:
 ```bash
-make test
+docker compose exec web pytest
 ```
-*Runs the full pytest test suite (including model geometry tests, command tests, repository spatial tests, and API integration tests) inside the web container.*
+
+> [!NOTE]
+> Automated tests use mocked routing responses and a controlled station dataset to ensure deterministic execution and fast feedback. Production execution uses the full CSV dataset, PostGIS spatial queries, Redis caching, and live OpenRouteService routes.
 
 ---
 
@@ -117,7 +120,7 @@ make test
   "status": "ok",
   "database": "ok",
   "cache": "ok",
-  "stations": 8151
+  "stations": 6626
 }
 ```
 
